@@ -282,50 +282,6 @@ body {
   background: var(--danger-bg);
 }
 
-.sidebar-footer {
-  padding-top: 12px;
-  border-top: 1px solid var(--border-subtle);
-}
-
-.config-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 11px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.config-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.config-label {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.config-select {
-  background: var(--bg-app);
-  color: var(--text-primary);
-  border: 1px solid var(--border-subtle);
-  border-radius: 7px;
-  padding: 4px 8px;
-  font-size: 12px;
-  max-width: 145px;
-}
-
-.kb-meta {
-  font-size: 11px;
-  color: var(--text-muted);
-  padding-top: 4px;
-  border-top: 1px solid var(--border-subtle);
-}
-
 /* ==================== MAIN PANEL ==================== */
 .main-panel {
   flex: 1;

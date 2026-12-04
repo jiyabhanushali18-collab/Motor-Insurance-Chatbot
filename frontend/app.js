@@ -35,9 +35,6 @@
   const currentChatTitle = document.getElementById("currentChatTitle");
   const statusBadge = document.getElementById("statusBadge");
   const statusText = document.getElementById("statusText");
-  const kbMetaText = document.getElementById("kbMetaText");
-  const modelSelect = document.getElementById("modelSelect");
-  const tokensSelect = document.getElementById("tokensSelect");
 
   const chatContainer = document.getElementById("chatContainer");
   const welcomeScreen = document.getElementById("welcomeScreen");
@@ -470,8 +467,6 @@ if (conversations.length > 0) {
           question,
           history: priorHistory,
           session_id: chat.id,
-          model: modelSelect.value,
-          max_output_tokens: Number(tokensSelect.value),
         }),
       });
 
@@ -498,7 +493,7 @@ if (conversations.length > 0) {
         content: data.answer,
         sources: data.sources || [],
         isUnavailable: Boolean(data.is_unavailable),
-        model: data.model || modelSelect.value,
+        model: data.model,
         timestamp: new Date().toISOString(),
       });
     } catch (err) {
@@ -533,17 +528,9 @@ if (conversations.length > 0) {
         statusBadge.className = "status-badge status-offline";
         statusText.textContent = "API Key Missing";
       }
-
-      if (data.model && [...modelSelect.options].some((o) => o.value === data.model)) {
-        modelSelect.value = data.model;
-      }
-      if (data.indexed_chunks && data.total_sections) {
-        kbMetaText.textContent = `Policy Index: ${data.total_sections} sections · ${data.indexed_chunks} chunks`;
-      }
     } catch (_err) {
       statusBadge.className = "status-badge status-offline";
       statusText.textContent = "Backend Offline";
-      kbMetaText.textContent = "Unable to reach backend API";
     }
   }
 
