@@ -478,9 +478,20 @@ if (conversations.length > 0) {
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        const errorText = data.detail || `Server error (${response.status}). Please try again.`;
-        throw new Error(errorText);
-      }
+  let friendlyMessage;
+
+  if (response.status === 429) {
+    friendlyMessage = "Our AI assistant is receiving too many requests. Please wait a moment and try again.";
+  } else if ([500, 502, 503, 504].includes(response.status)) {
+    friendlyMessage = "MotorCare AI is temporarily unavailable. Please try again in a few moments.";
+  } else if (response.status === 422) {
+    friendlyMessage = data.detail || "Please check your question and try again.";
+  } else {
+    friendlyMessage = "We couldn't process your request right now. Please try again.";
+  }
+
+  throw new Error(friendlyMessage);
+}
 
       chat.messages.push({
         role: "assistant",
@@ -493,7 +504,7 @@ if (conversations.length > 0) {
     } catch (err) {
       chat.messages.push({
         role: "assistant",
-        content: `**Unable to complete your request:** ${err.message || "Network connection error. Please ensure the backend server is running."}`,
+        content: `**Service temporarily unavailable:** ${err.message || "Please check your connection and try again."}`,
         sources: [],
         isError: true,
         timestamp: new Date().toISOString(),

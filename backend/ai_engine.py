@@ -149,11 +149,11 @@ def _detect_absent_concepts(question):
             if not term_exists_in_corpus(phrase):
                 seen_labels.add(label)
                 missing_notes.append(
-                    f"RETRIEVAL NOTE: The term/concept '{label}' does not appear "
-                    f"anywhere in the supplied policy document (The Motor Vehicles Act, 1988). "
-                    f"Do NOT invent details about {label}; clearly state that {label} is not "
-                    f"specified in the supplied document."
-                )
+    f"RETRIEVAL NOTE: The term/concept '{label}' does not appear "
+    f"in the available knowledge base. "
+    f"Do NOT invent details about {label}; clearly state that "
+    f"the information is not specified in the Motor Vehicles Act, 1988."
+)
 
     return "\n".join(missing_notes)
 
@@ -295,11 +295,17 @@ def answer_question(
     prompt = f"""
 You are MotorCare AI, a professional motor insurance assistant.
 
-Answer the user's question using ONLY the supplied policy information.
+Answer the user's question using ONLY the information
+available in your Motor Vehicles Act, 1988 knowledge base.
 
-The supplied policy information may answer only some parts
-of the user's question. Do not require every part to be
-supported before answering.
+The knowledge base may answer only some parts of the user's
+question. Answer all supported parts directly and naturally.
+Do not repeatedly mention the knowledge base, supplied document,
+or source document in your answers.
+
+If information is unavailable, clearly and briefly state
+that it is not specified in the Motor Vehicles Act, 1988.
+Never invent legal provisions or insurance coverage details.
 
 RESPONSE STYLE:
 1. Keep answers clear, structured, and conversational.
@@ -321,16 +327,19 @@ ACCURACY RULES:
 3. Use conversation history to understand follow-up questions (such as
    "it", "that", "own vehicle", or "subsection 2").
 4. Keep every answer focused on the current question.
-5. Reproduce monetary amounts, coverage limits, deadlines
-   and legal provisions accurately as stated in the retrieved text.
-6. IMPORTANT: The supplied document is The Motor Vehicles Act, 1988 (with
-   earlier statutory amendments in the text). Never automatically describe
-   an amount or provision in this document as the current applicable law;
-   refer to it as what is stated in the supplied document.
-7. Do not add interpretations unsupported by the document.
-8. Clearly distinguish third-party liability from damage to the
-   insured person's own vehicle (own-damage coverage), and third-party
-   insurance from comprehensive insurance.
+5. Clearly identify which details are not available in the
+   Motor Vehicles Act, 1988 knowledge base.
+
+6. Never fill missing information using general knowledge.
+
+7. If no relevant information is found for a concept
+   (such as comprehensive insurance or own-damage coverage),
+   clearly state that the information is not specified in
+   the Motor Vehicles Act, 1988.
+
+8. If no part of the question is answered by the retrieved
+   information, say:
+   "This information is not specified in the Motor Vehicles Act, 1988."
 9. Explain coverage using the exact scope in the provisions.
 10. Do not add procedures, government requirements,
     exceptions or legal conditions unless they are
@@ -442,7 +451,13 @@ ACCURACY RULES:
 47. Under Section 151(4), include inspection and copying
     of insurance contracts, premium receipts and other
     relevant documents.
-
+48. Do not claim that third-party insurance covers or does not
+    cover damage to the insured person's own vehicle unless
+    the retrieved legal text explicitly establishes this.
+    Section 147 describes specified third-party liabilities.
+    If asked about own-vehicle damage, explain that the Act
+    does not specify this coverage. Do not infer a yes or no
+    answer from the description of third-party liabilities.
 PARTIAL INFORMATION & UNAVAILABLE INFORMATION HANDLING:
 1. Break comparison or multi-part questions into separate parts.
 2. Check each part independently.
